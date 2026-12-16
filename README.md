@@ -1,31 +1,25 @@
-# Joel · software engineering and AI evaluation
+# Joel · software engineering & quantitative research
 
-I build software in **Rust, TypeScript and Python**. I use AI coding assistants in the terminal and work with Git, regression tests and small, reproducible examples to check what the proposed code actually does.
+I build software in **Rust, Python and TypeScript**. My two current projects ask a similar question: when new information arrives, which decisions should change and which should stay fixed?
 
-## Current project → [Builder OS Core](https://github.com/joelrietzle/builder-os-core)
+## [Builder OS Core](https://github.com/joelrietzle/builder-os-core) · renovation planning
 
-A customer accepts a quote for a 20 m² room. Ten packs of flooring are ordered. Then the room changes to 24 m². **What should we buy, what can we charge, and what happens if prices move?**
+A room grows from 20 to 24 m² after a customer accepts a quote and ten packs of flooring are ordered. The new plan needs twelve packs. The purchase list should say **two**, and the accepted price should stay the same until the customer approves a revision.
 
-I’m building a renovation planning prototype with a Rust backend, React and PostgreSQL. The [standalone Rust engine](https://github.com/joelrietzle/builder-os-core) lets you run the hard part without a server or a database. The revised plan needs twelve packs, but only two more need buying. The new proposal is SEK 2,230 higher. The accepted price hasn’t changed.
+I’m building the broader prototype with Rust, React and PostgreSQL. The public Rust engine runs independently and models revisions, stock allocation and cost exposure using synthetic data.
 
-### A choice I’d make in code review
+[Run the terminal demo](https://github.com/joelrietzle/builder-os-core#run-the-case) · [Revision ledger](https://github.com/joelrietzle/builder-os-core/blob/main/src/ledger.rs) · [Tests](https://github.com/joelrietzle/builder-os-core/actions)
 
-To simulate rising prices, should the engine increase the cost of **all materials** or only **what’s left to buy**? Both implementations can agree before the first order. After the order, only the second captures exposure to future price changes. [A regression test](https://github.com/joelrietzle/builder-os-core/blob/main/tests/reference.rs#L455) checks the boundary: once everything is committed, doubling future prices adds zero cost.
+## [Quant Lab](https://github.com/joelrietzle/quant-lab) · financial data analysis
 
-```sh
-git clone https://github.com/joelrietzle/builder-os-core.git
-cd builder-os-core
-cargo run --quiet --locked -- 2 10  # two extra hours, 10% higher material prices
-cargo test --locked
-```
+A company raises its annual revenue guidance. **Did its outlook for the remaining quarters improve?** A stronger quarter that already happened could explain the entire increase.
 
-[Revision ledger](https://github.com/joelrietzle/builder-os-core/blob/main/src/ledger.rs) · [Cost simulation](https://github.com/joelrietzle/builder-os-core/blob/main/src/insight.rs) · [CI results](https://github.com/joelrietzle/builder-os-core/actions)
+I use Rust to calculate the range of possible revisions and Python to check the arithmetic independently. A separate set of tests asks whether an estimate was available before a cutoff, even allowing for clock uncertainty. The public examples run offline on fictional disclosures.
 
-The public repository starts at the extraction of the engine and uses synthetic data. Next I want to handle partial deliveries and cancellations without counting stock twice when a delivery event is replayed.
+[Run the replay](https://github.com/joelrietzle/quant-lab#run-the-examples) · [Interval engine](https://github.com/joelrietzle/quant-lab/blob/main/src/bin/envelope.rs) · [Python cross-check](https://github.com/joelrietzle/quant-lab/blob/main/oracle.py) · [Tests](https://github.com/joelrietzle/quant-lab/actions)
 
-## More work on AI reliability
+## How I review AI-assisted code
 
-- **[Evidence and abstention](https://github.com/joelrietzle/evidence-abstention-eval)** · Two model sessions, 50 positive cases and 14 controls. In [case 28](https://github.com/joelrietzle/evidence-abstention-eval/blob/main/cases.jsonl#L28), both sessions withheld a comparison. The input preparation step had removed the figure they needed.
-- **[Swedish speech evaluation](https://github.com/joelrietzle/swedish-speech-eval)** · Dropping *inte* (“not”) reverses a statement. I track errors in critical phrases separately from overall word error rate.
-- **[Agent routing checks](https://github.com/joelrietzle/agent-routing-checks)** · Offline tests distinguish a parent model’s summary from recorded delegation events and role-specific replies.
-- **[alienctl](https://github.com/joelrietzle/alienctl.com)** · Public documentation and [sandbox evidence](https://github.com/joelrietzle/alienctl-proof-sandbox) for controls on AI-produced software changes.
+I use coding assistants in the terminal and review changes with Git, reproducible examples and regression tests. I look for a case where two plausible implementations give different answers.
+
+In Builder OS, applying a future price increase to every pack looks correct until some packs are already bought. [This test](https://github.com/joelrietzle/builder-os-core/blob/main/tests/reference.rs#L455) checks that doubling future prices adds zero cost when everything is committed. In Quant Lab, [125 seeded comparisons](https://github.com/joelrietzle/quant-lab/blob/main/test_engines.py) check the Rust calculations against explicit enumeration of the endpoints.
